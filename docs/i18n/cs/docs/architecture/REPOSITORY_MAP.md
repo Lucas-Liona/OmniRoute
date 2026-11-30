@@ -4,9 +4,9 @@
 
 ---
 
-> **Co kde žije: každý sledovaný adresář a kořenový soubor nejvyšší úrovně s jednořádkovým účelem.** Poslední aktualizace: 2026-11-13 (OmniRoute v3.8.54)
+> **Co kde žije: každý sledovaný adresář a kořenový soubor nejvyšší úrovně s jednořádkovým účelem.**
 >
-> Pomocí této mapy se zorientujte v kódové základně a poté postupujte podle odkazů na vyhrazené dokumenty. Počty souborů byly měřeny pomocí `git ls-files` k výše uvedenému datu. Mění se téměř s každým vydáním, takže s nimi zacházejte jako s řády.
+> Pomocí této mapy se zorientujte v kódové základně a poté postupujte podle odkazů na vyhrazené dokumenty. Počty souborů pocházejí ze `git ls-files` a mění se téměř s každým vydáním. Považujte je za řádové.
 
 ## Strom nejvyšší úrovně
 
@@ -454,12 +454,13 @@ scripts/
 | Skript                                                              | Účel                                                                                                  |
 | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | `dev/run-next.mjs`                                                  | `npm run dev` / `npm start` běžec                                                                     |
-| `build/build-next-isolated.mjs`                                     | `npm run build` (samostatné sestavení Next.js )                                                       |
+| `build/build-next-isolated.mjs`                                     | Sestaví Next.js po kontrole nativní závislosti v `npm run build` a `npm run build:fast`               |
+| `build/colocate-standalone.mjs`                                     | Sbalí samostatné pracovníky poté, co Next.js uspěje v `npm run build`                                 |
 | `build/prepublish.ts`                                               | `npm run build:cli`: sestaví npm `dist/`                                                              |
 | `build/postinstall.mjs`                                             | npm `postinstall` hák                                                                                 |
 | `build/publicOpenApi.mjs`                                           | `npm run gen:public-openapi`                                                                          |
 | `docs/gen-provider-reference.ts`                                    | `npm run gen:provider-reference` (regeneruje PROVIDER_REFERENCE.md)                                   |
-| `docs/gen-openapi-module.mjs`                                       | `prebuild:docs` (generuje `src/app/docs/lib/openapi.generated.ts`)                                    |
+| `docs/gen-openapi-module.mjs`                                       | `npm run build:docs` (generuje `src/app/docs/lib/openapi.generated.ts`)                               |
 | `i18n/run-translation.mjs`                                          | `npm run i18n:run` (zrcadla dokumentů)                                                                |
 | `i18n/generate-route-namespaces.mjs`                                | `npm run gen:i18n-routes`                                                                             |
 | `release/aggregate-changelog.mjs`                                   | Složí fragmenty `changelog.d/` do `CHANGELOG.md`                                                      |

@@ -4,9 +4,9 @@
 
 ---
 
-> **Извор истине:** `src/lib/db/reasoningCache.ts`, `open-sse/services/reasoningCache.ts`** Последње ажурирано:** 2026-06-28 — в3.8.40
+> **Извор истине:** `src/lib/db/reasoningCache.ts`, `open-sse/services/reasoningCache.ts`
 
-OmniRoute снима помоћника `reasoning_content` произведеног у моделима у начину размишљања и репродукује га транспарентно на захтевима за више окрета када то захтева претходни провајдер. Ово елиминише HTTP 400 грешке које строги провајдери покрећу када клијентовој историји разговора недостаје образложење претходног потеза.
+OmniRoute хвата помоћника `reasoning_content` произведеног у моделима у начину размишљања и репродукује га транспарентно на захтевима за више окрета када то захтева претходни провајдер. Ово елиминише HTTP 400 грешке које строги провајдери покрећу када клијентовој историји разговора недостаје образложење претходног потеза.
 
 ## Зашто ово постоји
 
@@ -177,6 +177,22 @@ CREATE TABLE IF NOT EXISTS reasoning_cache (
 - Сви `muse-code` захтеви заобилазе читање и уписивање семантичког кеша, укључујући стримовање уписивања, тако да кеширани непрозирни излаз не може да добије другог власника сесије.
 
 Регресиони чувари: `tests/unit/muse-session-ownership.test.ts`, `tests/unit/muse-session-ownership-retention.test.ts`, `tests/unit/muse-empty-response-retry.test.ts` и `tests/unit/chatcore-semantic-cache.test.ts`.
+
+## Наставак исеченог тока на следећој мети (прихватање)
+
+Комбинација урезује циљ стримовања чим произведе излаз, тако да се рез који долази касније користи да дође до клијента као неуспех. За комбинације које се одлуче, сама комбинација може наставити са одговором на следећој мети. Ово је одвојено од горње кеш меморије (никада не пише у њега) и од опоравка истог циља у `open-sse/services/streamRecovery.ts`.
+
+- **Омогући:** ознака функције `COMBO_STREAM_CHECKPOINT_ENABLED` (подразумевано** искључено** ) и, у комбинацијама** сопствени** цонфиг, `resumeStreamFromCheckpoint: true` плус непразан `reasoningCheckpointProviders`. Подразумеване поставке → Цомбо никада не одобравају ни једно ни друго.
+- **Обим:** a streaming, single-choice Chat Completions request with a plain-text history (no tools, tool results or media), no bound session or pinned model, sequential dispatch (no hedging, no protected priority target), and a later target whose provider is listed. Било шта друго задржава данашње понашање. Одговори, поруке и Gemini изворни токови се не настављају.
+- **Контролна тачка:** док ток тече, сваки комплетан догађај се прослеђује непромењен, а његов текст и једноставно резоновање се чувају у меморији (највише** 64 KiB** , никад регистрован). Потписано, шифровано или скривено образложење означава контролну тачку као непотпуну, а некомплетна контролна тачка се никада не прослеђује.
+- **рез:** `stream_error` оквир мрежног пролаза, грешка у транспорту или тело које се завршава без терминала. Тај неуспех се задржава све док комбинација не сазна да ли је наставак функционисао. A tool call, a refusal, several choices, a legitimate terminal, a client disconnect or any frame the combo does not recognize ends the claim: the stream goes on untouched.
+- **Замена:** one dispatch, to the next listed target that the combo's normal gates admit, using one slot of the shared attempt budget and no combo, family or transport retry. It receives the delivered text and the reasoning as quoted untrusted data in a leading system message (credential-shaped strings redacted) and an exact** сидро** : последње 64 кодне тачке достављеног текста. Ако текст није достављен, замена једноставно одговара из образложења.
+- **шав:** цела замена се прво чита (највише** 64 KiB** и** 30 с** из реза) и мора имати познат терминал (`stop` или `length`), без позива алата и један избор. Када је текст испоручен, његови први знакови морају тачно бити једнаки сидру (нема нормализације Уницоде-а или размака); ехо се уклања једном. The client then receives only the words after the anchor, in the identity (`id`, `model`, `created`) of the stream it was already reading, one terminal chunk, the replacement's usage trailer if it sent one, and a single `[DONE]`. Сопствено образложење замене се не прослеђује.
+- **Када не ради:** нема наведене мете, недостаје сидро, неуспешна или превелика замена или некомплетна контролна тачка. Клијент задржава префикс који већ има и прима оригиналну, већ санирану грешку.
+- **Предност:** ако је опоравак истог циља већ решио рез, комбинација не види рез и не ради ништа. For a cut the combo may resume, the combo's resumption takes precedence over the same-target mid-stream continuation (`STREAM_RECOVERY_MIDSTREAM_ENABLED`): the combo marks the dispatch with an internal body field that is stripped before the upstream request, and the upstream handler skips that continuation (a retry before any output is unaffected).
+- **Рачуноводство:** each real attempt, including a replacement that yields nothing for the client, is dispatched through the normal single-model path and recorded as a combo request.
+
+Регресиони чувар: `tests/unit/combo-stream-checkpoint.test.ts`.
 
 ## Види такође
 

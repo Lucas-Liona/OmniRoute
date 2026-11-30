@@ -4,9 +4,9 @@
 
 ---
 
-> **क्या रहता है कहाँ: प्रत्येक ट्रैक की गई शीर्ष-स्तरीय निर्देशिका और रूट फ़ाइल, एक-पंक्ति उद्देश्य के साथ।** अंतिम अद्यतन: 2026-11-13 (OmniRoute v3.8.54)
+> **क्या रहता है कहाँ: प्रत्येक ट्रैक की गई शीर्ष-स्तरीय निर्देशिका और रूट फ़ाइल, एक-पंक्ति उद्देश्य के साथ।**
 >
-> कोडबेस के आसपास अपना रास्ता खोजने के लिए इस मानचित्र का उपयोग करें, फिर समर्पित दस्तावेज़ों के लिंक का अनुसरण करें। फ़ाइल संख्या को उपरोक्त तिथि पर `git ls-files` के साथ मापा गया था। वे लगभग हर रिलीज़ के साथ बदलते हैं, इसलिए उन्हें परिमाण के क्रम के रूप में मानें।
+> कोडबेस के आसपास अपना रास्ता खोजने के लिए इस मानचित्र का उपयोग करें, फिर समर्पित दस्तावेज़ों के लिंक का अनुसरण करें। फ़ाइल संख्या `git ls-files` से आती है और लगभग हर रिलीज़ के साथ बदलती रहती है। उन्हें परिमाण के क्रम के रूप में मानें।
 
 ## शीर्ष स्तर का पेड़
 
@@ -36,7 +36,7 @@ OmniRoute/
 └── (root files — see below)
 ```
 
-स्थानीय, उत्पन्न या निजी पथ (सभी gitignored, कभी प्रतिबद्ध नहीं, आगे वर्णित नहीं):
+स्थानीय, जनरेट किए गए या निजी पथ (सभी gitignored, कभी प्रतिबद्ध नहीं, आगे वर्णित नहीं):
 
 ```
 node_modules/            # npm dependencies
@@ -451,25 +451,26 @@ scripts/
 
 अक्सर उपयोग किए जाने वाले प्रवेश बिंदु:
 
-| लिखी हुई कहानी                                                      | उद्देश्य                                                                                      |
-| ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `dev/run-next.mjs`                                                  | `npm run dev` / `npm start` धावक                                                              |
-| `build/build-next-isolated.mjs`                                     | `npm run build` (Next.js स्टैंडअलोन बिल्ड)                                                    |
-| `build/prepublish.ts`                                               | `npm run build:cli`: npm `dist/` असेंबल करता है                                               |
-| `build/postinstall.mjs`                                             | एनपीएम `postinstall` हुक                                                                      |
-| `build/publicOpenApi.mjs`                                           | `npm run gen:public-openapi`                                                                  |
-| `docs/gen-provider-reference.ts`                                    | `npm run gen:provider-reference` ( PROVIDER_REFERENCE.md को पुनर्जीवित करता है)               |
-| `docs/gen-openapi-module.mjs`                                       | `prebuild:docs` ( `src/app/docs/lib/openapi.generated.ts` उत्पन्न करता है)                    |
-| `i18n/run-translation.mjs`                                          | `npm run i18n:run` (दस्तावेज़ दर्पण)                                                          |
-| `i18n/generate-route-namespaces.mjs`                                | `npm run gen:i18n-routes`                                                                     |
-| `release/aggregate-changelog.mjs`                                   | `changelog.d/` टुकड़ों को `CHANGELOG.md` में मोड़ देता है                                     |
-| `check/check-fabricated-docs.mjs`                                   | `npm run check:fabricated-docs` (डॉक्टर सटीकता गेट)                                           |
-| `check/check-tracked-artifacts.mjs`                                 | `npm run check:tracked-artifacts` (ट्रैक किए गए रूट `_*` पथों को ब्लॉक करता है)               |
-| `quality/check-quality-ratchet.mjs`                                 | `npm run quality:ratchet` ( `config/quality/` के विरुद्ध मीट्रिक शाफ़्ट)                      |
-| `dev/run-playwright-tests.mjs`                                      | `npm run test:e2e`                                                                            |
-| `dev/run-protocol-clients-tests.mjs`, `dev/run-ecosystem-tests.mjs` | `npm run test:protocols:e2e`, `npm run test:ecosystem`                                        |
-| `dev/new-worktree.sh`                                               | एक पृथक विकास वर्कट्री — बनाता है [WORKTREE_ISOLATION.md](../ops/WORKTREE_ISOLATION.md) देखें |
-| `dev/sync-ui-kit.sh`                                                | `packages/ui-kit/src` पिन किए गए अपस्ट्रीम कमिट से सिंक करता है                               |
+| लिखी हुई कहानी                                                      | उद्देश्य                                                                                     |
+| ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `dev/run-next.mjs`                                                  | `npm run dev` / `npm start` धावक                                                             |
+| `build/build-next-isolated.mjs`                                     | `npm run build` और `npm run build:fast` में मूल निर्भरता जाँच के बाद Next.js बनाता है        |
+| `build/colocate-standalone.mjs`                                     | Next.js `npm run build` में सफल होने के बाद स्टैंडअलोन श्रमिकों को बंडल करता है              |
+| `build/prepublish.ts`                                               | `npm run build:cli`: npm `dist/` असेंबल करता है                                              |
+| `build/postinstall.mjs`                                             | एनपीएम `postinstall` हुक                                                                     |
+| `build/publicOpenApi.mjs`                                           | `npm run gen:public-openapi`                                                                 |
+| `docs/gen-provider-reference.ts`                                    | `npm run gen:provider-reference` ( PROVIDER_REFERENCE.md को पुनर्जीवित करता है)              |
+| `docs/gen-openapi-module.mjs`                                       | `npm run build:docs` ( `src/app/docs/lib/openapi.generated.ts` उत्पन्न करता है)              |
+| `i18n/run-translation.mjs`                                          | `npm run i18n:run` (दस्तावेज़ दर्पण)                                                         |
+| `i18n/generate-route-namespaces.mjs`                                | `npm run gen:i18n-routes`                                                                    |
+| `release/aggregate-changelog.mjs`                                   | `changelog.d/` टुकड़ों को `CHANGELOG.md` में मोड़ देता है                                    |
+| `check/check-fabricated-docs.mjs`                                   | `npm run check:fabricated-docs` (डॉक्टर सटीकता गेट)                                          |
+| `check/check-tracked-artifacts.mjs`                                 | `npm run check:tracked-artifacts` (ट्रैक किए गए रूट `_*` पथों को ब्लॉक करता है)              |
+| `quality/check-quality-ratchet.mjs`                                 | `npm run quality:ratchet` ( `config/quality/` के विरुद्ध मीट्रिक शाफ़्ट)                     |
+| `dev/run-playwright-tests.mjs`                                      | `npm run test:e2e`                                                                           |
+| `dev/run-protocol-clients-tests.mjs`, `dev/run-ecosystem-tests.mjs` | `npm run test:protocols:e2e`, `npm run test:ecosystem`                                       |
+| `dev/new-worktree.sh`                                               | एक अलग विकास वर्कट्री — बनाता है [WORKTREE_ISOLATION.md](../ops/WORKTREE_ISOLATION.md) देखें |
+| `dev/sync-ui-kit.sh`                                                | `packages/ui-kit/src` पिन किए गए अपस्ट्रीम कमिट से सिंक करता है                              |
 
 गेट इन्वेंट्री और नीतियां: [QUALITY_GATES.md](QUALITY_GATES.md) ।
 

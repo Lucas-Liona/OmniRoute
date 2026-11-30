@@ -130,7 +130,7 @@ RTK upstream rapporterer `60-90%` besparelser for kommando-output-komprimering. 
 
 ## LLMLingua-2 (semantisk beskæring)
 
-LLMLingua-2 tilstand udføres** semantisk token beskæring** om prosa ved hjælp af en lille ONNX token-klassificering, der komplementerer de regelbaserede Caveman- og RTK -motorer:
+LLMLingua-2 tilstand udføres** semantisk token beskæring** om prosa ved hjælp af en lille ONNX -tokenklassificering, der komplementerer de regelbaserede Caveman- og RTK -motorer:
 
 - komprimerer kun prosa i ikke-systemmeddelelser; indhegnede kodeblokke og andre bevarede konstruktioner ændres aldrig
 - kører `@atjsh/llmlingua-2` backend (ONNX via `@huggingface/transformers`) i en arbejdstråd, så modelinferens blokerer aldrig anmodningshændelsesløkken
@@ -145,7 +145,7 @@ Standardmodellen er**TinyBERT** (`atjsh/llmlingua-2-js-tinybert-meetingbank`, ~ 
 
 ### Valgfri afhængigheder og on-demand installation
 
-Den beskærbare LLMLingua runtime peer-stack er** valgfri** . To pakker er erklæret som `optionalDependencies` i `package.json` og opbevares** ydre** af produktionsbygningen (`scripts/build/prepublish.ts` bundter dem ikke):
+Den beskærbare LLMLingua runtime peer-stack er** valgfri** . To pakker er erklæret som `optionalDependencies` i `package.json` og opbevares** ydre** af produktionsbygningen (`scripts/build/prepublish.ts` samler dem ikke):
 
 | Pakke                | Version (pin) | Noter                                             |
 | -------------------- | ------------- | ------------------------------------------------- |
@@ -169,7 +169,7 @@ Per miljø:
 - **Global npm (`npm i -g omniroute`) / standalone** — kør installeringskommandoen ovenfor inde i den installerede pakkemappe, eller geninstaller uden at udelade valgfri deps.
 - **Docker** — tilføje installationskommandoen i et afledt billedlag; det offentliggjorte billede er slankt af designet.
 - **VPS (PM2)** — installer i appens `node_modules`, og genstart derefter processen, så arbejderen undersøger porten igen.
-- **Raw Next selvstændig (`npm run build` → `.build/next/standalone/server.js`)** — den selvstændige sporing sendes NEITHER arbejderen eller de valgfrie deps, så motoren stille fejl-åbner. `scripts/build/colocate-standalone.mjs` genanvender begge (worker esbuild + optional-dep lukning i det selvstændige træ); den kører automatisk via `postbuild` npm hook efter hver build. Idempotent, fejl-blød, når deps er fraværende.
+- **Next.js standalone (`npm run build` → `.build/next/standalone/server.js`)** . Kommandoen kontrollerer native afhængigheder, bygger Next.js og kører derefter `scripts/build/colocate-standalone.mjs` efter at builden lykkes. Colocation-scriptet samler arbejderen med esbuild og kopierer dens valgfrie afhængigheder ind i det selvstændige træ, fordi Next.js sporet udelader dem. Colocation er idempotent, og motoren fejler åben, når dens afhængigheder er fraværende.
 
 **Bekræft, at den er aktiv:** med LLMLingua valgt, krymper ægte prosa faktisk (motoren stopper med at åbne fejl), og den første anmodning udløser modeldownload til `${DATA_DIR}/models/llmlingua`. Porten sonderer med vilje kun `@atjsh/llmlingua-2` — de andre peers er ESM-only og `require.resolve` kaster på dem, selv når de er til stede — så arbejderen stadig fejl-åbner, hvis nogen peer virkelig mangler på `import()` tidspunktet.
 
